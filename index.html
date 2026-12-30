@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Druckkosten Rechner</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Druckkosten">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#071b29">
+<style>
+@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(poppins-Regular.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(poppins-Medium.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(poppins-Bold.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071b29);--ink:light-dark(#08263a,#eaf5fc);--soft:light-dark(#4a6272,#a5bfcf);--field:light-dark(#e9f3f9,#10304a);--line:light-dark(#c4dae7,#24485f);--blue:light-dark(#006ba6,#004f7c);--link:light-dark(#006ba6,#7ccbf5);--hot:#ffb52e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,p{margin:0}h2{font-size:24px;line-height:1.15}h3{font-size:17px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:12px;padding:8px 16px;font-weight:600;background:var(--field)}
+.go{background:var(--hot);color:#2a1b00}.txt{background:none;color:var(--link);padding-inline:6px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--soft)}
+input,select{width:100%;height:48px;margin-top:4px;border:1px solid var(--line);border-radius:12px;background:var(--field);padding:0 12px;font-size:17px;color:var(--ink)}
+.wrap{max-width:1000px;margin:auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stackd{display:grid;gap:14px}.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.note{font-size:14px;color:var(--soft)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<main>
+<section id="v-rechner">
+<style>
+.top{background:var(--blue);color:#fff;padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:22px}
+.top h1{font-size:17px;font-weight:600}.res{display:grid;grid-template-columns:minmax(120px,34%) minmax(0,1fr);gap:18px;align-items:center;margin-top:10px}
+.res svg{width:100%;height:auto;display:block;max-height:270px}.big{font-size:clamp(38px,11vw,64px);font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+#teile{list-style:none;margin:12px 0 0;padding:0;font-size:15px}#teile li{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;padding:3px 0}#teile i{width:12px;height:12px;border-radius:2px;box-shadow:0 0 0 1px #ffffff80}
+.vk{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff59;display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.form{padding-block:22px;display:grid;gap:26px}
+.mat{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+@media(min-width:760px){.form{grid-template-columns:1fr 1fr}.res{grid-template-columns:220px minmax(0,1fr)}}
+</style>
+<div class="top"><div class="wrap"><h1 id="titel">Echte Kosten pro Stück</h1>
+<div class="res"><svg viewBox="0 0 120 190" role="img" aria-label="Raute aus Druckschichten, nach Kostenanteilen gefärbt"><path fill="#fff" d="M30 2h60v13h-9v18L66 50H54L39 33V15h-9z"/><g id="raute"></g></svg>
+<div><div class="big" id="stk">–</div><div id="ges"></div><ul id="teile"></ul></div></div>
+<div class="vk"><span id="vkl"></span><span id="vk"></span></div></div></div>
+<div class="wrap form">
+<div class="stackd"><h2>Material</h2><p class="note" id="bsp">Das sind Beispielwerte. Trag deine Zahlen aus Bambu Studio ein.</p>
+<div class="stackd" id="mats"></div><button id="addmat">Weiteres Filament (AMS)</button></div>
+<div class="stackd"><h2>Druck</h2>
+<label>Name<input id="d-name" data-d="name" autocomplete="off" placeholder="z. B. Trainer-Füße"></label>
+<div class="two"><label>Stunden<input id="d-h" data-d="h" inputmode="decimal"></label><label>Minuten<input id="d-min" data-d="min" inputmode="numeric"></label>
+<label>Stück auf der Platte<input id="d-n" data-d="n" inputmode="numeric"></label><label>Arbeitszeit (Min.)<input id="d-arb" data-d="arb" inputmode="numeric"></label>
+<label>Extras in €<input id="d-ext" data-d="ext" inputmode="decimal"></label><label>Aufschlag in %<input id="d-auf" data-d="auf" inputmode="decimal"></label></div>
+<p class="note">Gramm und Zeit gelten für die ganze Platte. Extras sind zum Beispiel Schrauben, Tennisbälle oder Verpackung.</p>
+<button class="go" id="save">Druck speichern</button><button class="txt" id="leer">Eingaben leeren</button></div>
+</div></section>
+
+<section id="v-lager" hidden>
+<style>.page{padding-top:calc(22px + env(safe-area-inset-top,0px));display:grid;gap:18px}.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.row p{overflow-wrap:anywhere}.empty{background:var(--field);border-radius:16px;padding:26px 20px;display:grid;gap:8px}.panel{background:var(--field);border-radius:16px;padding:18px}.panel input,.panel select{background:var(--bg)}</style>
+<div class="wrap page"><div class="bar"><h2>Filamente</h2><button class="go" id="neuf">Neue Rolle</button></div>
+<form class="panel stackd" id="ff" hidden><h3 id="fft">Neue Rolle</h3>
+<label>Name<input id="f-name" required autocomplete="off" placeholder="z. B. Bambu PETG Schwarz"></label>
+<div class="two"><label>Material<select id="f-mat"></select></label><label>Farbe<input id="f-farbe" type="color" value="#222222" style="padding:6px"></label>
+<label>Preis der Rolle in €<input id="f-preis" inputmode="decimal" required></label><label>Gewicht in g<input id="f-gew" inputmode="decimal" required></label><label>Noch drauf in g<input id="f-rest" inputmode="decimal" placeholder="volle Rolle"></label></div>
+<p class="note" id="ffe" role="alert"></p><div class="bar"><button type="button" class="txt" id="ffx">Abbrechen</button><button class="go">Rolle sichern</button></div></form>
+<div id="flist"></div></div></section>
+
+<section id="v-verlauf" hidden><div class="wrap page"><h2>Gespeicherte Drucke</h2><p id="summe"></p>
+<label id="suchl">Suchen<input id="such" type="search" autocomplete="off"></label><div id="plist"></div></div></section>
+
+<section id="v-werte" hidden><div class="wrap page"><h2>Strom und Drucker</h2>
+<div class="two"><label>Strompreis in € pro kWh<input id="s-strom" data-s="strom" inputmode="decimal"></label><label>Fehldrucke in %<input id="s-fehl" data-s="fehl" inputmode="decimal"></label>
+<label>Kaufpreis Drucker in €<input id="s-dpreis" data-s="dpreis" inputmode="decimal"></label><label>Lebensdauer in Stunden<input id="s-leben" data-s="leben" inputmode="decimal"></label><label>Dein Stundenlohn in €<input id="s-lohn" data-s="lohn" inputmode="decimal"></label></div>
+<p class="note">Was auf 0 steht, wird nicht mitgerechnet. Kaufpreis geteilt durch Lebensdauer ergibt den Verschleiß pro Druckstunde.</p>
+<h3>Durchschnittliche Leistung in Watt</h3><div class="two" id="watt"></div>
+<p class="note">Das sind Schätzwerte für einen Drucker wie den P1S. Mit einer Messsteckdose wird es genauer.</p><h2>Sicherung</h2><p class="note" id="sp" role="status"></p>
+<div class="two"><button class="go" id="bexp">Sicherung speichern</button><button id="bimp">Sicherung laden</button></div><input type="file" id="bfile" accept=".json,application/json" hidden>
+<p class="note" id="blast"></p></div></section>
+</main>
+
+<style>nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}nav button{background:none;padding:4px 2px;font-size:13px;font-weight:500;color:var(--soft);display:grid;justify-items:center;gap:2px;min-height:52px}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}nav [aria-current]{color:var(--link);font-weight:700}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:#08263a;color:#fff;border:1px solid #ffffff40;border-radius:14px;padding:6px 8px 6px 16px;display:flex;gap:10px;align-items:center;width:max-content;max-width:92vw;z-index:6;min-height:52px}#toast button{background:none;color:var(--hot)}</style>
+<nav aria-label="Bereiche">
+<button data-v="rechner"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0"/></svg>Rechner</button>
+<button data-v="lager"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>Filamente</button>
+<button data-v="verlauf"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>Drucke</button>
+<button data-v="werte"><svg viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></svg>Strom</button></nav>
+<div id="toast" role="status" hidden><span></span><button></button></div>
+
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=s=>{s=String(s??'').trim();if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return n>0&&isFinite(n)?n:0};
+const eur=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR'}),de=(n,d=0)=>n.toLocaleString('de-DE',{maximumFractionDigits:d,useGrouping:false});
+const MAT=['PLA','PETG','ABS/ASA','TPU','Sonstiges'],DEF={strom:'0,35',fehl:'0',dpreis:'0',leben:'5000',lohn:'0',w:{PLA:'105',PETG:'120','ABS/ASA':'200',TPU:'105',Sonstiges:'150'}};
+const leerD=()=>({name:'',h:'',min:'',n:'1',arb:'',ext:'',auf:'',mats:[{f:'',kg:'20',mat:'PETG',g:''}]});
+let D={...leerD(),h:'10',min:'0',auf:'30',mats:[{f:'',kg:'20',mat:'PETG',g:'300'}],bsp:1},S=DEF,F=[],P=[],view='rechner',edit=null,ready=false,store=null;
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+function calc(d){const h=num(d.h)+num(d.min)/60,n=Math.max(1,Math.floor(num(d.n))||1);let fil=0,w=0;
+ for(const m of d.mats){const f=F.find(x=>x.id===m.f),kg=f?num(f.preis)/(num(f.gew)||1000)*1000:num(m.kg);fil+=num(m.g)/1000*kg;w=Math.max(w,num(S.w[f?f.mat:m.mat]))}
+ const strom=h*w/1000*num(S.strom),ver=num(S.leben)?h*num(S.dpreis)/num(S.leben):0,arb=num(d.arb)/60*num(S.lohn),ext=num(d.ext),fehl=(fil+strom+ver)*num(S.fehl)/100;
+ const t=[['Filament',fil,'#fff'],['Strom',strom,'#ffb52e'],['Verschleiß',ver,'#0a2c42'],['Arbeit',arb,'#8fd6ff'],['Extras',ext,'#ff8f7a'],['Fehldrucke',fehl,'#b9a7ff']];
+ const sum=t.reduce((a,x)=>a+x[1],0);return{t,sum,n,h,stk:sum/n,vk:sum/n*(1+num(d.auf)/100)}}
+// Höhe in der Raute (0..1 von unten), unter der der Flächenanteil a liegt
+const hoch=a=>a<=.5?Math.sqrt(a/2):1-Math.sqrt((1-a)/2);
+function raute(r){const N=16,top=58,H=130;let out='',cum=0;const b=r.sum?r.t.filter(x=>x[1]>0).map(x=>{const a=hoch(cum/r.sum);cum+=x[1];return[a,hoch(Math.min(1,cum/r.sum)),x[2]]}):[[0,1,'#ffffff40']];
+ const half=y=>58*(1-Math.abs(2*y-1));
+ for(let i=0;i<N;i++){const lo=i/N,hi=lo+.68/N;for(const[a,z,c]of b){const y0=Math.max(lo,a),y1=Math.min(hi,z);if(y1<=y0)continue;const p=[[60-half(y0),y0],[60+half(y0),y0]];if(y0<.5&&y1>.5)p.push([118,.5]);p.push([60+half(y1),y1],[60-half(y1),y1]);if(y0<.5&&y1>.5)p.push([2,.5]);
+  out+=`<path fill="${c}" d="M${p.map(q=>q[0].toFixed(1)+' '+(top+H*(1-q[1])).toFixed(2)).join('L')}Z"/>`}}
+ $('raute').innerHTML=out}
+function show(){const r=calc(D);$('titel').textContent=r.n>1?'Echte Kosten pro Stück':'Echte Kosten';$('stk').textContent=eur(r.stk);$('ges').textContent=r.n>1?`${eur(r.sum)} für ${r.n} Stück`:'für diesen Druck';
+ $('teile').innerHTML=r.t.filter((x,i)=>i<2||x[1]>0).map(x=>`<li><i style="background:${x[2]}"></i><span>${x[0]}</span><b>${eur(x[1])}</b></li>`).join('');
+ $('vkl').textContent=num(D.auf)?`Preis mit ${de(num(D.auf),1)} % Aufschlag`:'Ohne Aufschlag';$('vk').textContent=eur(r.vk);$('bsp').hidden=!D.bsp;raute(r)}
+const opts=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+function mats(){$('mats').innerHTML=D.mats.map((m,i)=>{const f=F.find(x=>x.id===m.f);return`<div class="mat"><label>Filament<select id="m-f${i}" data-m="f" data-i="${i}"><option value="">Eigener Preis</option>${F.map(x=>`<option value="${esc(x.id)}"${x.id===m.f?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label><label>Verbrauch in g<input id="m-g${i}" data-m="g" data-i="${i}" inputmode="decimal" value="${esc(m.g)}"></label>${f?`<p class="note">${eur(num(f.preis)/(num(f.gew)||1000)*1000)} pro kg, noch ${de(num(f.rest))} g</p>`:`<label>Preis pro kg in €<input id="m-kg${i}" data-m="kg" data-i="${i}" inputmode="decimal" value="${esc(m.kg)}"></label><label>Material<select id="m-mat${i}" data-m="mat" data-i="${i}">${opts(MAT,m.mat)}</select></label>`}${D.mats.length>1?`<button class="txt" data-del="${i}">Entfernen</button>`:''}</div>`}).join('')}
+function fill(){document.querySelectorAll('[data-d]').forEach(e=>e.value=D[e.dataset.d]??'');mats();show()}
+let tm;function keep(){clearTimeout(tm);tm=setTimeout(()=>ls.set('dk-draft',D),250)}
+function go(v){view=v;for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-'+v;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)}
+let tt;function toast(t,l,fn){const x=$('toast');x.hidden=false;x.firstChild.textContent=t;const b=x.lastChild;b.hidden=!l;b.textContent=l||'';b.onclick=()=>{x.hidden=true;fn?.()};clearTimeout(tt);tt=setTimeout(()=>x.hidden=true,6000)}
+
+const spule=f=>{const a=Math.min(1,num(f.rest)/(num(f.gew)||1000)),c=/^#[0-9a-f]{6}$/i.test(f.farbe)?f.farbe:'#222222';return`<svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#c9d6de"/><circle cx="28" cy="28" r="25" fill="#93a6b2"/><circle cx="28" cy="28" r="${(10+14*Math.sqrt(a)).toFixed(1)}" fill="${c}" stroke="#ffffff70"/><circle cx="28" cy="28" r="9" fill="#e6edf1"/><circle cx="28" cy="28" r="4" fill="#4a6272"/></svg>`};
+function lists(){
+ $('flist').innerHTML=F.length?F.map(f=>`<div class="row">${spule(f)}<div><h3>${esc(f.name)}</h3><p class="note">${esc(f.mat)}, ${eur(num(f.preis)/(num(f.gew)||1000)*1000)} pro kg</p><p class="note">Noch ${de(num(f.rest))} von ${de(num(f.gew))} g</p></div><div><button class="txt" data-fe="${esc(f.id)}">Ändern</button><br><button class="txt" data-fd="${esc(f.id)}">Löschen</button></div></div>`).join(''):`<div class="empty"><h3>Noch keine Rolle eingetragen</h3><p>Leg deine Rollen mit Kaufpreis an. Der Rechner nimmt dann den richtigen Kilopreis und zieht jeden gespeicherten Druck vom Rest ab.</p></div>`;
+ const q=$('such').value.toLowerCase(),L=P.filter(p=>p.name.toLowerCase().includes(q)),now=new Date(),mo=P.filter(p=>{const d=new Date(p.ts);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()});
+ $('suchl').hidden=P.length<4;$('summe').textContent=P.length?`Diesen Monat ${eur(mo.reduce((a,p)=>a+p.sum,0))}, insgesamt ${eur(P.reduce((a,p)=>a+p.sum,0))} bei ${P.length===1?'1 Druck':P.length+' Drucken'}.`:'';
+ $('plist').innerHTML=L.length?L.map(p=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><h3>${esc(p.name)}</h3><p class="note">${new Date(p.ts).toLocaleDateString('de-DE')}, ${de(p.h,1)} Std., ${de(p.g)} g, ${de(p.n)} Stück</p><button class="txt" data-pl="${esc(p.id)}">Noch mal rechnen</button><button class="txt" data-pd="${esc(p.id)}">Löschen</button></div><div style="text-align:right"><b style="font-size:20px">${eur(p.sum)}</b><p class="note">${eur(p.sum/p.n)} / Stück</p></div></div>`).join(''):`<div class="empty"><h3>${P.length?'Nichts gefunden':'Noch kein Druck gespeichert'}</h3><p>${P.length?'Versuch einen anderen Namen.':'Rechne einen Druck aus und tippe auf „Druck speichern“. Hier siehst du dann, was du im Monat verdruckst.'}</p></div>`}
+function werte(){document.querySelectorAll('[data-s]').forEach(e=>{if(e!==document.activeElement)e.value=S[e.dataset.s]});if(!$('watt').contains(document.activeElement))$('watt').innerHTML=MAT.map((m,i)=>`<label>${m}<input id="w-${i}" data-w="${m}" inputmode="numeric" value="${esc(S.w[m])}"></label>`).join('')}
+
+function took(all){F=all.filter(x=>x.k==='f').sort((a,b)=>a.name.localeCompare(b.name,'de'));P=all.filter(x=>x.k==='p').sort((a,b)=>b.ts-a.ts);const s=all.find(x=>x.k==='s');S=s?{...DEF,...s,w:{...DEF.w,...s.w}}:DEF;
+ lists();werte();if(!$('mats').contains(document.activeElement))mats();show()}
+function local(){let all=ls.get('dk-data')||[];store={set(x){all=all.filter(y=>y.id!==x.id).concat(x);took(all);return ls.set('dk-data',all)?Promise.resolve():Promise.reject()},del(i){all=all.filter(y=>y.id!==i);took(all);return ls.set('dk-data',all)?Promise.resolve():Promise.reject()}};ready=true;$('sp').textContent='Deine Daten liegen nur in diesem Browser.';took(all)}
+async function boot(){local();$('sp').textContent='Rollen, Drucke und Strompreis liegen nur auf diesem Gerät. Speichere ab und zu eine Sicherung, zum Beispiel in „Dateien“.';last();try{await navigator.storage?.persist?.()}catch{}}
+const last=()=>{const t=ls.get('dk-backup');$('blast').textContent=t?'Letzte Sicherung: '+new Date(t).toLocaleDateString('de-DE'):'Noch keine Sicherung gespeichert.'};
+const put=async(...f)=>{if(!ready){toast('Der Speicher ist noch nicht bereit. Versuch es gleich noch mal.');return false}try{for(const x of f)await x();return true}catch{toast('Speichern hat nicht geklappt. Prüf deine Verbindung.');return false}};
+const rest=(ms,z)=>{const s={};for(const m of ms)if(m.f)s[m.f]=(s[m.f]||0)+num(m.g);return Object.entries(s).map(([i,g])=>{const f=F.find(x=>x.id===i);return f&&(()=>store.set({...f,rest:de(Math.max(0,num(f.rest)+z*g),1)}))}).filter(Boolean)};
+
+document.addEventListener('input',e=>{const t=e.target,x=t.dataset;
+ if(x.d){D[x.d]=t.value;delete D.bsp;show();keep()}
+ else if(x.m){D.mats[x.i][x.m]=t.value;delete D.bsp;if(x.m==='f'){mats();$('m-f'+x.i).focus()}show();keep()}
+ else if(t.id==='such')lists()});
+document.addEventListener('change',e=>{const x=e.target.dataset;if(!x.s&&!x.w)return;if(!ready){toast('Der Speicher ist noch nicht bereit.');werte();return}S=x.s?{...S,[x.s]:e.target.value}:{...S,w:{...S.w,[x.w]:e.target.value}};show();const n={...S,k:'s',id:'werte'};put(()=>store.set(n))});
+$('addmat').onclick=()=>{D.mats.push({f:'',kg:'20',mat:D.mats[0].mat,g:''});mats();show();keep()};
+$('leer').onclick=()=>{const o=D;D=leerD();fill();keep();toast('Eingaben geleert','Rückgängig',()=>{D=o;fill();keep()})};
+$('save').onclick=async()=>{const r=calc(D);if(!r.sum)return toast('Trag erst Gramm und Druckzeit ein.');const{bsp,...d}=D,b=$('save'),i='p'+id(),g=D.mats.reduce((a,m)=>a+num(m.g),0);b.disabled=true;
+ const p={k:'p',id:i,ts:Date.now(),name:D.name.trim()||'Druck ohne Namen',sum:r.sum,n:r.n,h:r.h,g,d:JSON.parse(JSON.stringify(d))};
+ if(await put(()=>store.set(p),...rest(D.mats,-1)))toast('Druck gespeichert','Ansehen',()=>go('verlauf'));b.disabled=false};
+const form=f=>{edit=f||null;$('ff').hidden=false;$('fft').textContent=f?'Rolle ändern':'Neue Rolle';$('ffe').textContent='';$('f-name').value=f?.name||'';$('f-mat').innerHTML=opts(MAT,f?.mat||'PETG');$('f-farbe').value=f?.farbe||'#222222';$('f-preis').value=f?.preis||'';$('f-gew').value=f?.gew||'1000';$('f-rest').value=f?.rest||'';$('f-name').focus();$('ff').scrollIntoView({block:'nearest'})};
+$('bexp').onclick=async()=>{const d=new Date(),n=`druckkosten-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,f=new File([JSON.stringify({app:'druckkosten',v:1,data:ls.get('dk-data')||[]})],n,{type:'application/json'});
+ try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}ls.set('dk-backup',Date.now());last();toast('Sicherung erstellt')}catch(e){if(e.name!=='AbortError')toast('Sicherung hat nicht geklappt.')}};
+const str=v=>typeof v==='string'?v.slice(0,200):typeof v==='number'?String(v):'',zahl=v=>Number.isFinite(v)?v:0;
+const sauber=x=>{if(!x||typeof x!=='object'||!str(x.id))return null;const i=str(x.id);
+ if(x.k==='f')return{k:'f',id:i,name:str(x.name),mat:str(x.mat),farbe:str(x.farbe),preis:str(x.preis),gew:str(x.gew),rest:str(x.rest)};
+ if(x.k==='p'&&Array.isArray(x.d?.mats)&&x.d.mats.length){const d={};for(const k of['name','h','min','n','arb','ext','auf'])d[k]=str(x.d[k]);d.mats=x.d.mats.map(m=>({f:str(m?.f),kg:str(m?.kg),mat:str(m?.mat),g:str(m?.g)}));return{k:'p',id:i,ts:zahl(x.ts),name:str(x.name),sum:zahl(x.sum),n:zahl(x.n)||1,h:zahl(x.h),g:zahl(x.g),d}}
+ if(x.k==='s'){const o={k:'s',id:'werte',w:{}};for(const k of['strom','fehl','dpreis','leben','lohn'])o[k]=str(x[k])||DEF[k];for(const m of MAT)o.w[m]=str(x.w?.[m])||DEF.w[m];return o}return null};
+$('bimp').onclick=()=>$('bfile').click();
+$('bfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;try{j=JSON.parse(await f.text())}catch{}
+ if(j?.app!=='druckkosten'||!Array.isArray(j.data))return toast('Das ist keine Sicherung aus dieser App.');
+ const alt=ls.get('dk-data')||[];if(!ls.set('dk-data',j.data.map(sauber).filter(Boolean)))return toast('Laden hat nicht geklappt.');local();boot();toast('Sicherung geladen','Rückgängig',()=>{ls.set('dk-data',alt);boot()})};
+$('neuf').onclick=()=>form();$('ffx').onclick=()=>$('ff').hidden=true;
+$('ff').onsubmit=async e=>{e.preventDefault();const p=$('f-preis').value,g=$('f-gew').value;if(!num(p)||!num(g)){$('ffe').textContent='Preis und Gewicht müssen größer als 0 sein.';return}
+ const x={k:'f',id:edit?.id||'f'+id(),name:$('f-name').value.trim(),mat:$('f-mat').value,farbe:$('f-farbe').value,preis:p,gew:g,rest:$('f-rest').value.trim()||g};if(await put(()=>store.set(x))){$('ff').hidden=true;toast('Rolle gesichert')}};
+document.addEventListener('click',async e=>{const x=e.target.closest('button')?.dataset;if(!x)return;
+ if(x.v)go(x.v);
+ else if(x.del){D.mats.splice(x.del,1);mats();show();keep()}
+ else if(x.fe)form(F.find(f=>f.id===x.fe));
+ else if(x.fd){const f=F.find(y=>y.id===x.fd);if(await put(()=>store.del(f.id)))toast('Rolle gelöscht','Rückgängig',()=>put(()=>store.set(f)))}
+ else if(x.pd){const p=P.find(y=>y.id===x.pd);if(await put(()=>store.del(p.id),...rest(p.d.mats,1)))toast('Druck gelöscht','Rückgängig',()=>put(()=>store.set(p),...rest(p.d.mats,-1)))}
+ else if(x.pl){D={...leerD(),...JSON.parse(JSON.stringify(P.find(y=>y.id===x.pl).d))};fill();keep();go('rechner')}});
+function start(h){const s=h?.D||ls.get('dk-draft');if(s?.mats?.length)D=s;fill();lists();werte();go(h?.view||'rechner');boot()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({D,view}));hot?.ready?hot.ready(start):start(hot?.data);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
